@@ -1,5 +1,6 @@
 import { getAdapter } from "../core/adapter-registry.js";
 import { FLAG_KEY, MODULE_ID } from "../core/constants.js";
+import { addMove, movementActions } from "../core/movement.js";
 import { applyOverspend, clickPip, readState } from "../core/state.js";
 
 const SOCKET_CHANNEL = `module.${MODULE_ID}`;
@@ -26,6 +27,19 @@ export function applyOp(state, op) {
             ? { ...state.distances }
             : {},
       };
+    case "move": {
+      const nextDistances = addMove(state.distances, op.record);
+      const speeds = op.speeds && typeof op.speeds === "object" ? op.speeds : {};
+      const nextMovementActions = op.autoFill
+        ? movementActions(nextDistances, (action) => speeds[action] ?? 0)
+        : state.movementActions;
+      return {
+        ...state,
+        distances: nextDistances,
+        movementActions: nextMovementActions,
+        processed: Array.isArray(state.processed) ? [...state.processed] : [],
+      };
+    }
     case "detected": {
       const processed = Array.isArray(state.processed) ? state.processed : [];
       if (op.messageId != null && processed.includes(op.messageId)) {

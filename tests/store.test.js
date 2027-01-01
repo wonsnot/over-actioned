@@ -40,6 +40,30 @@ describe("store pure helpers", () => {
     expect(s0.movementActions).toBe(0);
   });
 
+  it("applyOp move recomputes from total distance", () => {
+    const s0 = freshState(1, 0);
+    const speeds = { walk: 25 };
+    const walk10 = { distance: 10, action: "walk", isUndo: false, isTeleport: false };
+
+    const s1 = applyOp(s0, { kind: "move", record: walk10, speeds, autoFill: true });
+    expect(s1.distances).toEqual({ walk: 10 });
+    expect(s1.movementActions).toBe(1);
+    expect(s0.distances).toEqual({});
+
+    const s2 = applyOp(s1, { kind: "move", record: walk10, speeds, autoFill: true });
+    expect(s2.distances).toEqual({ walk: 20 });
+    expect(s2.movementActions).toBe(1);
+
+    const s3 = applyOp(s2, { kind: "move", record: walk10, speeds, autoFill: true });
+    expect(s3.distances).toEqual({ walk: 30 });
+    expect(s3.movementActions).toBe(2);
+
+    const s4 = applyOp(s3, { kind: "move", record: walk10, speeds, autoFill: false });
+    expect(s4.distances).toEqual({ walk: 40 });
+    expect(s4.movementActions).toBe(2);
+    expect(s3.distances).toEqual({ walk: 30 });
+  });
+
   it("relay without GM returns no-gm", () => {
     expect(relayTarget([{ id: "p1", active: true, isGM: false }])).toBeNull();
     expect(relayTarget([{ id: "gm1", active: false, isGM: true }])).toBeNull();
