@@ -1,1 +1,25 @@
-{}
+{
+  "OVERACTIONED": {
+    "NoGM": "Over-Actioned: No active GM is available to save this action change.",
+    "Settings": {
+      "NpcVisibility": {
+        "Name": "NPC Action Visibility",
+        "Hint": "Choose who can see action pips for combatants without a player owner.",
+        "GM": "GM only",
+        "All": "All players"
+      },
+      "OptOutRole": {
+        "Name": "Auto-Fill Opt-Out Role",
+        "Hint": "Minimum Foundry user role allowed to disable automatic movement action tracking.",
+        "Player": "Player",
+        "Trusted": "Trusted Player",
+        "Assistant": "Assistant GM",
+        "Nobody": "Nobody"
+      },
+      "AutoFill": {
+        "Name": "Auto-Fill Movement Actions",
+        "Hint": "Automatically fill movement actions as tokens move. Only applies if your role is allowed to opt out by the GM setting."
+      }
+    }
+  }
+}
