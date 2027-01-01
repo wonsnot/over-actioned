@@ -1,6 +1,16 @@
 /* Over-Actioned module styles */
 
 .oa-pips {
+  --oa-border: #39483e;
+  --oa-surface: #232d26;
+  --oa-subtle: #8d9b91;
+  --oa-green: #6db32e;
+  --oa-green-text: #a9e06e;
+  --oa-green-soft: rgba(109, 179, 46, 0.22);
+  --oa-orange: #ef992b;
+  --oa-orange-bright: #f2aa49;
+  --oa-ink-dark: #111613;
+
   display: inline-flex;
   align-items: center;
   gap: 2px;
@@ -9,52 +19,75 @@
   vertical-align: middle;
 }
 
-.oa-pip {
+.oa-pips button.oa-pip {
+  --button-size: 18px;
+  --button-background-color: var(--oa-surface);
+  --button-border-color: var(--oa-border);
+  --button-text-color: var(--oa-subtle);
+  --button-hover-background-color: var(--oa-surface);
+  --button-hover-border-color: var(--oa-green);
+  --button-hover-text-color: var(--oa-green-text);
+
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 18px;
   height: 18px;
+  min-width: 18px;
+  min-height: 18px;
+  flex: 0 0 18px;
   padding: 0;
   margin: 0;
   border-radius: 0;
-  border: 1px solid var(--border-strong, #39483e);
-  background: var(--surface-soft, #232d26);
-  color: var(--ink-subtle, #8d9b91);
+  border: 1px solid var(--oa-border) !important;
+  background: var(--oa-surface) !important;
+  color: var(--oa-subtle) !important;
   font-size: 11px;
   line-height: 1;
   cursor: pointer;
   box-shadow: none;
-  transition: border-color 120ms ease, background-color 120ms ease;
+  transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
 }
 
-.oa-pip.oa-filled {
-  border-color: var(--green, #6db32e);
-  background: var(--green-soft, rgba(109, 179, 46, 0.16));
-  color: var(--green, #6db32e);
+.oa-pips button.oa-pip.oa-filled {
+  --button-background-color: var(--oa-green-soft);
+  --button-border-color: var(--oa-green);
+  --button-text-color: var(--oa-green-text);
+  --button-hover-background-color: var(--oa-green-soft);
+  --button-hover-border-color: var(--oa-green-text);
+  --button-hover-text-color: var(--oa-green-text);
+
+  border-color: var(--oa-green) !important;
+  background: var(--oa-green-soft) !important;
+  color: var(--oa-green-text) !important;
 }
 
-.oa-pip.oa-over {
-  border-color: var(--orange, #ef992b);
-  color: var(--orange, #ef992b);
+.oa-pips button.oa-pip.oa-over,
+.oa-pips button.oa-pip.oa-filled.oa-over {
+  --button-background-color: var(--oa-orange);
+  --button-border-color: var(--oa-orange-bright);
+  --button-text-color: var(--oa-ink-dark);
+  --button-hover-background-color: var(--oa-orange-bright);
+  --button-hover-border-color: var(--oa-orange-bright);
+  --button-hover-text-color: var(--oa-ink-dark);
+
+  border-color: var(--oa-orange-bright) !important;
+  background: var(--oa-orange) !important;
+  color: var(--oa-ink-dark) !important;
 }
 
-.oa-pip.oa-filled.oa-over {
-  border-color: var(--orange, #ef992b);
-  background: var(--orange-soft, rgba(239, 153, 43, 0.16));
-  color: var(--orange, #ef992b);
-}
-
-.oa-pip:not(:disabled):hover {
-  outline: 1px solid var(--green, #6db32e);
+.oa-pips button.oa-pip:not(:disabled):hover,
+.oa-pips button.oa-pip:not(:disabled):focus-visible {
+  outline: 1px solid var(--oa-green);
   outline-offset: 0;
 }
 
-.oa-pip.oa-over:not(:disabled):hover {
-  outline-color: var(--orange, #ef992b);
+.oa-pips button.oa-pip.oa-over:not(:disabled):hover,
+.oa-pips button.oa-pip.oa-over:not(:disabled):focus-visible {
+  outline-color: var(--oa-orange-bright);
 }
 
-.oa-pip:disabled {
+.oa-pips button.oa-pip:disabled {
   cursor: default;
   opacity: 0.9;
 }
