@@ -1,6 +1,22 @@
 {
   "OVERACTIONED": {
     "NoGM": "Over-Actioned: No active GM is available to save this action change.",
+    "PipLabel": "Action {n} of {total}",
+    "Remaining": "{n} actions remaining this turn. Ideas:",
+    "RemainingOne": "1 action remaining this turn. Ideas:",
+    "NoneLeft": "No actions remaining this turn.",
+    "Suggest": {
+      "Strike": "Strike",
+      "Stride": "Stride",
+      "RaiseShield": "Raise a Shield",
+      "Seek": "Seek",
+      "TakeCover": "Take Cover"
+    },
+    "Overspend": {
+      "Title": "Action Budget Exceeded",
+      "Body": "You have spent {used} of {budget} actions this turn. Play can continue — click the tracker pips to adjust if needed.",
+      "Ok": "OK"
+    },
     "Settings": {
       "NpcVisibility": {
         "Name": "NPC Action Visibility",

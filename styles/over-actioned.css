@@ -1,1 +1,68 @@
 /* Over-Actioned module styles */
+
+.oa-pips {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 6px;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.oa-pip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  margin: 0;
+  border-radius: 0;
+  border: 1px solid var(--border-strong, #39483e);
+  background: var(--surface-soft, #232d26);
+  color: var(--ink-subtle, #8d9b91);
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: none;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.oa-pip.oa-filled {
+  border-color: var(--green, #6db32e);
+  background: var(--green-soft, rgba(109, 179, 46, 0.16));
+  color: var(--green, #6db32e);
+}
+
+.oa-pip.oa-over {
+  border-color: var(--orange, #ef992b);
+  color: var(--orange, #ef992b);
+}
+
+.oa-pip.oa-filled.oa-over {
+  border-color: var(--orange, #ef992b);
+  background: var(--orange-soft, rgba(239, 153, 43, 0.16));
+  color: var(--orange, #ef992b);
+}
+
+.oa-pip:not(:disabled):hover {
+  outline: 1px solid var(--green, #6db32e);
+  outline-offset: 0;
+}
+
+.oa-pip.oa-over:not(:disabled):hover {
+  outline-color: var(--orange, #ef992b);
+}
+
+.oa-pip:disabled {
+  cursor: default;
+  opacity: 0.9;
+}
+
+.oa-tooltip-list {
+  margin: 4px 0 0;
+  padding-left: 16px;
+  list-style: disc;
+  font-size: 12px;
+  line-height: 1.35;
+}
