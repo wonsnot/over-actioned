@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { clickPip, freshState } from "../scripts/core/state.js";
-import { applyOp, relayTarget } from "../scripts/foundry/store.js";
+import { applyOp, buildFlagUpdate, isAuthorizedRelayOp, relayTarget } from "../scripts/foundry/store.js";
 
 describe("store pure helpers", () => {
   it("applyOp click delegates to clickPip", () => {
@@ -75,5 +75,70 @@ describe("store pure helpers", () => {
         { id: "gm2", active: true, isGM: true },
       ])
     ).toBe("gm2");
+  });
+
+  it("buildFlagUpdate removes stale distance keys and keeps current ones without mutating", () => {
+    const rawFlag = {
+      ...freshState(1, 0),
+      distances: { walk: 15, fly: 20 },
+      processed: ["old-msg"],
+    };
+    const nextState = {
+      ...freshState(1, 1),
+      distances: { walk: 10 },
+      processed: ["new-msg"],
+    };
+
+    const update = buildFlagUpdate(rawFlag, nextState);
+    expect(update.distances).toEqual({ walk: 10, "-=fly": null });
+    expect(update.processed).toEqual(["new-msg"]);
+    expect(rawFlag.distances).toEqual({ walk: 15, fly: 20 });
+    expect(nextState.distances).toEqual({ walk: 10 });
+    expect(update).not.toBe(nextState);
+    expect(update.processed).not.toBe(nextState.processed);
+
+    // Turn rollover with empty distances removes all previous keys
+    const rollover = buildFlagUpdate(rawFlag, freshState(2, 0));
+    expect(rollover.distances).toEqual({ "-=walk": null, "-=fly": null });
+
+    // Undefined / missing / non-plain rawFlag distances emit no spurious deletions
+    expect(buildFlagUpdate(undefined, nextState).distances).toEqual({ walk: 10 });
+    expect(buildFlagUpdate({ distances: ["bad"] }, nextState).distances).toEqual({ walk: 10 });
+    expect(buildFlagUpdate({ distances: null }, nextState).distances).toEqual({ walk: 10 });
+  });
+
+  it("isAuthorizedRelayOp allows only GM or owner click ops with non-negative integer index", () => {
+    const gm = { id: "gm1", isGM: true };
+    const player = { id: "p1", isGM: false };
+
+    // Valid clicks
+    expect(isAuthorizedRelayOp(gm, false, { kind: "click", index: 0 })).toBe(true);
+    expect(isAuthorizedRelayOp(player, true, { kind: "click", index: 2 })).toBe(true);
+
+    // Unauthorized senders
+    expect(isAuthorizedRelayOp(player, false, { kind: "click", index: 0 })).toBe(false);
+    expect(isAuthorizedRelayOp(null, true, { kind: "click", index: 0 })).toBe(false);
+    expect(isAuthorizedRelayOp(undefined, false, { kind: "click", index: 0 })).toBe(false);
+
+    // Disallowed op kinds
+    expect(isAuthorizedRelayOp(gm, true, { kind: "detected", add: 1 })).toBe(false);
+    expect(isAuthorizedRelayOp(gm, true, { kind: "move", record: {} })).toBe(false);
+    expect(isAuthorizedRelayOp(gm, true, { kind: "movement", value: 1 })).toBe(false);
+    expect(isAuthorizedRelayOp(player, true, { kind: "detected", add: 1 })).toBe(false);
+
+    // Invalid op shapes / indices
+    expect(isAuthorizedRelayOp(gm, true, null)).toBe(false);
+    expect(isAuthorizedRelayOp(gm, true, [])).toBe(false);
+    expect(isAuthorizedRelayOp(gm, true, { kind: "click", index: -1 })).toBe(false);
+    expect(isAuthorizedRelayOp(gm, true, { kind: "click", index: 1.5 })).toBe(false);
+    expect(isAuthorizedRelayOp(gm, true, { kind: "click", index: "0" })).toBe(false);
+    expect(isAuthorizedRelayOp(gm, true, { kind: "click", index: NaN })).toBe(false);
+  });
+
+  it("applyOp detected ignores non-finite add values", () => {
+    const s0 = freshState(1, 0);
+    expect(applyOp(s0, { kind: "detected", add: NaN, messageId: "m1" })).toBe(s0);
+    expect(applyOp(s0, { kind: "detected", add: undefined, messageId: "m2" })).toBe(s0);
+    expect(applyOp(s0, { kind: "detected", add: Infinity, messageId: "m3" })).toBe(s0);
   });
 });

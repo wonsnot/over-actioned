@@ -70,6 +70,7 @@ function showOverspendPopup(used, budget) {
  */
 function onUpdateCombatant(combatant, change) {
   if (!combatant?.id) return;
+  if (!combatant.parent?.started || combatant.parent.id !== game.combat?.id) return;
   const flagChange = change?.flags?.[MODULE_ID]?.[FLAG_KEY];
   if (flagChange === undefined) return;
 

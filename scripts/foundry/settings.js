@@ -31,6 +31,7 @@ export function registerSettings() {
       all: "OVERACTIONED.Settings.NpcVisibility.All",
     },
     default: "gm",
+    onChange: () => globalThis.ui?.combat?.render?.(),
   });
 
   game.settings.register(MODULE_ID, SETTING_OPT_OUT_ROLE, {
@@ -86,7 +87,7 @@ export function getOptOutRole() {
 }
 
 /**
- * Determine whether automatic movement action filling is allowed for a combatant.
+ * Determine whether automatic action filling (chat cards and token movement) is allowed for a combatant.
  * @param {{ hasPlayerOwner?: boolean, actor?: { testUserPermission?: (user: object, level: string) => boolean } | null }} combatant
  * @returns {boolean}
  */

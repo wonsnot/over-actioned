@@ -68,6 +68,11 @@ function escapeSelector(id) {
 function onRenderCombatTracker(_app, element) {
   if (!(element instanceof HTMLElement)) return;
 
+  element.querySelectorAll(".oa-pips").forEach((el) => el.remove());
+  for (const btn of element.querySelectorAll('[data-action="nextTurn"]')) {
+    btn.removeAttribute("data-tooltip-html");
+  }
+
   const adapter = getAdapter(game.system?.id);
   const combat = game.combat;
   const combatant = combat?.combatant;
@@ -84,8 +89,6 @@ function onRenderCombatTracker(_app, element) {
   const state = getState(combatant);
   const used = spent(state);
   const totalPips = pipCount(state, budget);
-
-  element.querySelectorAll(".oa-pips").forEach((el) => el.remove());
 
   const row = element.querySelector(`li.combatant[data-combatant-id="${escapeSelector(combatant.id)}"]`);
   if (row && combatant.visible !== false && canSeePips(u, c, getNpcVisibility())) {
@@ -129,11 +132,9 @@ function onRenderCombatTracker(_app, element) {
 
   const showNudge = canSeeNudge(u);
   const tooltipHtml = showNudge ? buildTooltipHtml(adapter, budget, used) : null;
-  for (const btn of element.querySelectorAll('[data-action="nextTurn"]')) {
-    if (showNudge && tooltipHtml !== null) {
+  if (showNudge && tooltipHtml !== null) {
+    for (const btn of element.querySelectorAll('[data-action="nextTurn"]')) {
       btn.setAttribute("data-tooltip-html", tooltipHtml);
-    } else {
-      btn.removeAttribute("data-tooltip-html");
     }
   }
 }
