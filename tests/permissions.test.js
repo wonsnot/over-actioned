@@ -42,12 +42,17 @@ describe("permissions", () => {
     expect(canSeeNudge(gmNonOwner)).toBe(true);
   });
 
-  it("GM gets NPC popup, not PC popup", () => {
+  it("GM gets NPC popup, not PC popup when player owner is active", () => {
     expect(shouldGetOverspendPopup(gm, npc)).toBe(true);
     expect(shouldGetOverspendPopup(gmNonOwner, npc)).toBe(true);
     expect(shouldGetOverspendPopup(gm, pc)).toBe(false);
-    expect(shouldGetOverspendPopup(observer, npc)).toBe(false);
-    expect(shouldGetOverspendPopup(observer, pc)).toBe(false);
+    expect(shouldGetOverspendPopup(gm, pc, true)).toBe(false);
+    expect(shouldGetOverspendPopup(gm, pc, false)).toBe(true);
+    expect(shouldGetOverspendPopup(gmNonOwner, pc, false)).toBe(true);
+    expect(shouldGetOverspendPopup(observer, npc, false)).toBe(false);
+    expect(shouldGetOverspendPopup(observer, pc, false)).toBe(false);
+    expect(shouldGetOverspendPopup(observer, npc, true)).toBe(false);
+    expect(shouldGetOverspendPopup(observer, pc, true)).toBe(false);
   });
 
   it("owner gets PC popup", () => {

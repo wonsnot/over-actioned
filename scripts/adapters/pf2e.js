@@ -184,27 +184,36 @@ export function suppressMovementUntil(actorId, suppress) {
   return suppress?.get?.(actorId) ?? 0;
 }
 
+function positiveFinite(value) {
+  return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : 0;
+}
+
 /**
  * Read the PF2e movement speed in feet for a given Foundry movement action.
+ * Supports PF2e v7+ (`system.movement.speeds`) with fallback to legacy `system.attributes.speed`.
  * @param {object} actor
  * @param {string} action
  * @returns {number}
  */
-function speedFor(actor, action) {
-  const speed = actor?.system?.attributes?.speed;
-  if (!speed) return 0;
+export function speedFor(actor, action) {
+  const isLand = action === "walk" || action === "land" || action === "stride";
+  const key = isLand ? "land" : SPECIAL_SPEED_ACTIONS.has(action) ? action : null;
+  if (!key) return 0;
 
-  if (action === "walk") {
-    return speed.total ?? 0;
+  const modernEntry = actor?.system?.movement?.speeds?.[key];
+  const modernValue = positiveFinite(modernEntry?.value ?? modernEntry?.total);
+  if (modernValue > 0) return modernValue;
+
+  const legacySpeed = actor?.system?.attributes?.speed;
+  if (!legacySpeed) return 0;
+
+  if (isLand) {
+    return positiveFinite(legacySpeed.total ?? legacySpeed.value);
   }
 
-  if (SPECIAL_SPEED_ACTIONS.has(action)) {
-    const otherSpeeds = Array.isArray(speed.otherSpeeds) ? speed.otherSpeeds : [];
-    const entry = otherSpeeds.find((s) => s?.type === action);
-    return entry?.total ?? 0;
-  }
-
-  return 0;
+  const otherSpeeds = Array.isArray(legacySpeed.otherSpeeds) ? legacySpeed.otherSpeeds : [];
+  const entry = otherSpeeds.find((s) => s?.type === key);
+  return positiveFinite(entry?.total ?? entry?.value);
 }
 
 /**

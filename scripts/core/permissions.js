@@ -37,13 +37,16 @@ export function canSeeNudge(user) {
 
 /**
  * Whether a user should receive the overspend popup for a combatant.
+ * On PCs, the GM only receives a fallback popup when no non-GM owning player is active.
  * @param {{ isGM: boolean, role?: number, isOwner: boolean }} user
  * @param {{ hasPlayerOwner: boolean }} combatant
+ * @param {boolean} [hasActivePlayerOwner=true]
  * @returns {boolean}
  */
-export function shouldGetOverspendPopup(user, combatant) {
+export function shouldGetOverspendPopup(user, combatant, hasActivePlayerOwner = true) {
   if (combatant.hasPlayerOwner) {
-    return Boolean(!user.isGM && user.isOwner);
+    if (user.isGM) return !hasActivePlayerOwner;
+    return Boolean(user.isOwner);
   }
   return Boolean(user.isGM);
 }

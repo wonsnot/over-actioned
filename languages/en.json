@@ -14,7 +14,7 @@
     },
     "Overspend": {
       "Title": "Action Budget Exceeded",
-      "Body": "You have spent {used} of {budget} actions this turn. Play can continue — click the tracker pips to adjust if needed.",
+      "Body": "This looks like {used} of {budget} actions this turn — check with your GM to make sure you haven't used more actions than you have. Click the tracker pips to adjust if needed.",
       "Ok": "OK"
     },
     "Settings": {

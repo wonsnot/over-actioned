@@ -46,21 +46,27 @@ function seedCombat(combat) {
  * @param {number} budget
  */
 function showOverspendPopup(used, budget) {
-  const prompt = foundry?.applications?.api?.DialogV2?.prompt;
-  if (typeof prompt !== "function") return;
+  const DialogV2 = foundry?.applications?.api?.DialogV2;
+  if (typeof DialogV2?.prompt !== "function") return;
 
   const title = game.i18n.localize("OVERACTIONED.Overspend.Title");
   const body = game.i18n.format("OVERACTIONED.Overspend.Body", { used, budget });
   const label = game.i18n.localize("OVERACTIONED.Overspend.Ok");
 
-  void prompt({
-    window: { title },
-    content: `<p>${escapeHtml(body)}</p>`,
-    ok: { label },
-    rejectClose: false,
-  }).catch((err) => {
-    console.warn(`${MODULE_ID} | overspend popup closed with error`, err);
-  });
+  try {
+    void Promise.resolve(
+      DialogV2.prompt({
+        window: { title },
+        content: `<p>${escapeHtml(body)}</p>`,
+        ok: { label },
+        rejectClose: false,
+      })
+    ).catch((err) => {
+      console.warn(`${MODULE_ID} | overspend popup closed with error`, err);
+    });
+  } catch (err) {
+    console.warn(`${MODULE_ID} | failed to open overspend popup`, err);
+  }
 }
 
 /**
@@ -71,7 +77,8 @@ function showOverspendPopup(used, budget) {
 function onUpdateCombatant(combatant, change) {
   if (!combatant?.id) return;
   if (!combatant.parent?.started || combatant.parent.id !== game.combat?.id) return;
-  const flagChange = change?.flags?.[MODULE_ID]?.[FLAG_KEY];
+  const flatKey = `flags.${MODULE_ID}.${FLAG_KEY}`;
+  const flagChange = change?.flags?.[MODULE_ID]?.[FLAG_KEY] ?? change?.[flatKey];
   if (flagChange === undefined) return;
 
   const state = getState(combatant);
@@ -92,7 +99,13 @@ function onUpdateCombatant(combatant, change) {
     isOwner: Boolean(combatant.isOwner),
   };
   const c = { hasPlayerOwner: Boolean(combatant.hasPlayerOwner) };
-  if (!shouldGetOverspendPopup(u, c)) return;
+  const hasActivePlayerOwner = Array.from(game.users ?? []).some(
+    (user) =>
+      user?.active &&
+      !user.isGM &&
+      Boolean(combatant.actor?.testUserPermission?.(user, "OWNER"))
+  );
+  if (!shouldGetOverspendPopup(u, c, hasActivePlayerOwner)) return;
 
   const adapter = getAdapter(game.system?.id);
   if (!adapter) return;

@@ -5,6 +5,7 @@ import {
   costFromDescriptor,
   pf2eAdapter,
   shouldCount,
+  speedFor,
   suppressMovementUntil,
 } from "../scripts/adapters/pf2e.js";
 
@@ -243,5 +244,48 @@ describe("pf2e suggestions", () => {
       "OVERACTIONED.Suggest.Seek",
       "OVERACTIONED.Suggest.TakeCover",
     ]);
+  });
+});
+
+describe("pf2e speedFor", () => {
+  it("reads modern PF2e v7+ movement.speeds paths", () => {
+    const actor = {
+      system: {
+        movement: {
+          speeds: {
+            land: { value: 25 },
+            fly: { value: 40 },
+          },
+        },
+      },
+    };
+    expect(speedFor(actor, "walk")).toBe(25);
+    expect(speedFor(actor, "land")).toBe(25);
+    expect(speedFor(actor, "stride")).toBe(25);
+    expect(speedFor(actor, "fly")).toBe(40);
+    expect(speedFor(actor, "swim")).toBe(0);
+    expect(speedFor(actor, "unknown")).toBe(0);
+  });
+
+  it("falls back to legacy attributes.speed paths", () => {
+    const actor = {
+      system: {
+        attributes: {
+          speed: {
+            total: 30,
+            otherSpeeds: [{ type: "swim", total: 20 }],
+          },
+        },
+      },
+    };
+    expect(speedFor(actor, "walk")).toBe(30);
+    expect(speedFor(actor, "land")).toBe(30);
+    expect(speedFor(actor, "swim")).toBe(20);
+    expect(speedFor(actor, "fly")).toBe(0);
+  });
+
+  it("returns 0 when actor has no speed data", () => {
+    expect(speedFor(null, "walk")).toBe(0);
+    expect(speedFor({ system: {} }, "fly")).toBe(0);
   });
 });
