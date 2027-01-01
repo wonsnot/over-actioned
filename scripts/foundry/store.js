@@ -13,19 +13,31 @@ function isPlainObject(value) {
 }
 
 /**
- * Build a Foundry `Document#update` flag payload that removes stale distance keys via `-=<key>: null`.
+ * Build a Foundry `Document#update` flag payload that removes stale distance keys.
+ * Uses Foundry v14 `ForcedDeletion` operator when available, falling back to `-=<key>: null` for v13.
  * Never mutates `rawFlag` or `nextState`.
  * @param {object | undefined} rawFlag
  * @param {ReturnType<import("../core/state.js").freshState>} nextState
+ * @param {(() => any) | null} [createForcedDeletion]
  * @returns {Record<string, any>}
  */
-export function buildFlagUpdate(rawFlag, nextState) {
+export function buildFlagUpdate(
+  rawFlag,
+  nextState,
+  createForcedDeletion = typeof globalThis.foundry?.data?.operators?.ForcedDeletion === "function"
+    ? () => new globalThis.foundry.data.operators.ForcedDeletion()
+    : null
+) {
   const nextDistances = isPlainObject(nextState?.distances) ? { ...nextState.distances } : {};
   const distances = { ...nextDistances };
   if (isPlainObject(rawFlag?.distances)) {
     for (const oldKey of Object.keys(rawFlag.distances)) {
       if (!Object.prototype.hasOwnProperty.call(nextDistances, oldKey)) {
-        distances[`-=${oldKey}`] = null;
+        if (typeof createForcedDeletion === "function") {
+          distances[oldKey] = createForcedDeletion();
+        } else {
+          distances[`-=${oldKey}`] = null;
+        }
       }
     }
   }

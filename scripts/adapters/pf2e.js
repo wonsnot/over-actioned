@@ -60,7 +60,7 @@ function budget(actor) {
  * @returns {import("../core/adapter-registry.js").MsgDesc | null}
  */
 function describeMessage(message) {
-  const pf2e = message?.flags?.pf2e;
+  const pf2e = message?.flags?.pf2e ?? message?.flags?.system;
   if (!pf2e) return null;
 
   const context = pf2e.context ?? null;
@@ -82,7 +82,7 @@ function describeMessage(message) {
     actorId: message.actor?.id ?? message.speaker?.actor ?? null,
     tokenId: message.speaker?.token ?? null,
     contextType: context?.type ?? null,
-    originType: origin?.type ?? null,
+    originType: origin?.type ?? item?.type ?? null,
     actionType: item?.system?.actionType?.value ?? null,
     actions: item?.system?.actions?.value ?? null,
     spellTime: item?.system?.time?.value ?? null,
@@ -113,17 +113,18 @@ export function costFromDescriptor(desc) {
     return null;
   }
 
-  if (originType === "spell" && contextType == null) {
-    const time = typeof spellTime === "string" ? spellTime.trim() : "";
-    if (/^[123]$/.test(time)) {
-      return { cost: Number(time), kind: "spell" };
+  if (originType === "spell" && (contextType == null || contextType === "spell-cast")) {
+    if (spellTime === 1 || spellTime === 2 || spellTime === 3) {
+      return { cost: spellTime, kind: "spell" };
     }
-    const rangeMatch = time.match(/^(\d+)\s*(?:to|-|–)\s*\d+$/i);
+    const time = typeof spellTime === "string" ? spellTime.trim() : "";
+    const singleMatch = time.match(/^([123])(?:\s*actions?)?$/i);
+    if (singleMatch) {
+      return { cost: Number(singleMatch[1]), kind: "spell" };
+    }
+    const rangeMatch = time.match(/^([123])\s*(?:to|or|-|–)\s*\d+(?:\s*actions?)?$/i);
     if (rangeMatch) {
-      const min = Number(rangeMatch[1]);
-      if (min >= 1 && min <= 3) {
-        return { cost: min, kind: "spell" };
-      }
+      return { cost: Number(rangeMatch[1]), kind: "spell" };
     }
     return null;
   }

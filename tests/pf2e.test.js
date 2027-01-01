@@ -89,11 +89,26 @@ describe("pf2e costFromDescriptor", () => {
       costFromDescriptor(makeDesc({ originType: "spell", contextType: null, spellTime: "2" }))
     ).toEqual({ cost: 2, kind: "spell" });
     expect(
+      costFromDescriptor(makeDesc({ originType: "spell", contextType: "spell-cast", spellTime: "2" }))
+    ).toEqual({ cost: 2, kind: "spell" });
+    expect(
       costFromDescriptor(makeDesc({ originType: "spell", contextType: null, spellTime: "1" }))
     ).toEqual({ cost: 1, kind: "spell" });
     expect(
       costFromDescriptor(makeDesc({ originType: "spell", contextType: null, spellTime: "3" }))
     ).toEqual({ cost: 3, kind: "spell" });
+    expect(
+      costFromDescriptor(makeDesc({ originType: "spell", contextType: "spell-cast", spellTime: "2 actions" }))
+    ).toEqual({ cost: 2, kind: "spell" });
+    expect(
+      costFromDescriptor(makeDesc({ originType: "spell", contextType: "spell-cast", spellTime: "1 action" }))
+    ).toEqual({ cost: 1, kind: "spell" });
+    expect(
+      costFromDescriptor(makeDesc({ originType: "spell", contextType: "spell-cast", spellTime: 2 }))
+    ).toEqual({ cost: 2, kind: "spell" });
+    expect(
+      costFromDescriptor(makeDesc({ originType: "spell", contextType: "spell-attack-roll", spellTime: "2" }))
+    ).toBeNull();
   });
 
   it("variable spell counts minimum", () => {
@@ -105,6 +120,12 @@ describe("pf2e costFromDescriptor", () => {
     ).toEqual({ cost: 1, kind: "spell" });
     expect(
       costFromDescriptor(makeDesc({ originType: "spell", contextType: null, spellTime: "2–3" }))
+    ).toEqual({ cost: 2, kind: "spell" });
+    expect(
+      costFromDescriptor(makeDesc({ originType: "spell", contextType: "spell-cast", spellTime: "1 or 2" }))
+    ).toEqual({ cost: 1, kind: "spell" });
+    expect(
+      costFromDescriptor(makeDesc({ originType: "spell", contextType: "spell-cast", spellTime: "2 or 3 actions" }))
     ).toEqual({ cost: 2, kind: "spell" });
   });
 

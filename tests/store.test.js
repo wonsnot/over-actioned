@@ -105,6 +105,12 @@ describe("store pure helpers", () => {
     expect(buildFlagUpdate(undefined, nextState).distances).toEqual({ walk: 10 });
     expect(buildFlagUpdate({ distances: ["bad"] }, nextState).distances).toEqual({ walk: 10 });
     expect(buildFlagUpdate({ distances: null }, nextState).distances).toEqual({ walk: 10 });
+
+    // Foundry v14 ForcedDeletion operator used when provided (no legacy -=key syntax)
+    const sentinel = { __forcedDeletion: true };
+    const v14Update = buildFlagUpdate(rawFlag, nextState, () => sentinel);
+    expect(v14Update.distances).toEqual({ walk: 10, fly: sentinel });
+    expect("-=fly" in v14Update.distances).toBe(false);
   });
 
   it("isAuthorizedRelayOp allows only GM or owner click ops with non-negative integer index", () => {
