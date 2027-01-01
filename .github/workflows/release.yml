@@ -1,0 +1,40 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Stage module package
+        run: |
+          mkdir -p dist/staging
+          cp -r scripts styles languages dist/staging/
+          node -e '
+            const fs = require("fs");
+            const tag = process.env.GITHUB_REF_NAME;
+            const repo = process.env.GITHUB_REPOSITORY;
+            const manifest = JSON.parse(fs.readFileSync("module.json", "utf8"));
+            manifest.version = tag.replace(/^v/, "");
+            manifest.url = `https://github.com/${repo}`;
+            manifest.manifest = `https://github.com/${repo}/releases/latest/download/module.json`;
+            manifest.download = `https://github.com/${repo}/releases/download/${tag}/over-actioned.zip`;
+            fs.writeFileSync("dist/staging/module.json", JSON.stringify(manifest, null, 2) + "\n");
+          '
+          cp dist/staging/module.json dist/module.json
+          (cd dist/staging && zip -r ../over-actioned.zip .)
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/module.json dist/over-actioned.zip --title "$GITHUB_REF_NAME" --generate-notes
